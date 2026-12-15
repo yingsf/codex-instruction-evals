@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "codex-instruction-evals"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Paired, read-only regression tests for Codex project instructions"
 readme = "README.md"
 license = "MIT"
@@ -15,7 +15,7 @@ dependencies = ["pydantic>=2.10,<3"]
 instruction-evals = "codex_instruction_evals.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.11", "mypy>=1.15,<2"]
+dev = ["pytest>=8,<10", "ruff>=0.11", "mypy>=1.15,<2", "hatchling>=1.26"]
 
 [tool.ruff]
 line-length = 100
@@ -31,15 +31,28 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-[tool.hatch.build.targets.sdist]
+[tool.hatch.build]
+dev-mode-dirs = ["src"]
 include = [
   "/src/codex_instruction_evals/*.py",
   "/docs/*.md",
   "/tests/*.py",
-  "/suites/example/**/*.md",
+  "/suites/example/docs/calendar.md",
+  "/suites/example/docs/loans.md",
+  "/suites/example/docs/reservations.md",
+  "/suites/example/rules/baseline.md",
+  "/suites/example/rules/candidate.md",
   "/suites/example/suite.toml",
-  "/suites/calibration/*.md",
+  "/suites/calibration/brief.md",
+  "/suites/calibration/expanded.md",
   "/suites/calibration/suite.toml",
   "/uv.lock",
   "/.gitignore",
 ]
+
+[tool.hatch.build.targets.wheel]
+exclude = ["/docs/", "/tests/", "/uv.lock", "/.gitignore"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+"suites" = "codex_instruction_evals/templates"

@@ -96,8 +96,15 @@ class Profile:
             if not data.decode().strip():
                 raise ValueError("显式全局规则不能为空")
         if login_link and not (home / _LOGIN_FILE).is_file():
-            raise ValueError("没有可链接的本机 Codex 文件登录态")
-        if mode == "isolated" and not login_link and not os.environ.get("CODEX_API_KEY"):
+            raise ValueError(
+                "没有可链接的本机 Codex 文件登录态。请检查 codex login status，"
+                "仅使用钥匙串时可去掉 --link-login 并为本次执行提供 CODEX_API_KEY"
+            )
+        if (
+            mode == "isolated"
+            and not login_link
+            and not os.environ.get("CODEX_API_KEY", "").strip()
+        ):
             raise ValueError("isolated 需显式使用 --link-login 或为子进程提供 CODEX_API_KEY")
         return cls(mode, login_link, data, home)
 

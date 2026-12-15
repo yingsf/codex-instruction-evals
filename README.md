@@ -4,17 +4,26 @@
 
 适合有唯一可核对答案的文档查证、参数推算和跨章节判断。当前版本只执行只读任务，按结构化字段精确评分。自由文本质量、改码、部署和真实服务操作不在评分范围内。
 
-## 本地开始
+## 新机器快速开始
 
-使用 macOS 或 Linux、Python 3.12+ 和 uv。预检、测试、复算都不需要登录 Codex。
+使用 macOS 或 Linux，在源码根目录执行下列命令。先[安装 uv](https://docs.astral.sh/uv/getting-started/installation/)，首次同步需要下载 Python 3.12 和依赖。以下步骤不需要 Codex CLI 或登录态，不发送模型请求。
 
 ```bash
-uv sync --locked
-uv run instruction-evals check suites/example/suite.toml --repeats 3
-uv run pytest -q
+uv sync --locked --python 3.12
+uv run --locked instruction-evals doctor --offline
+uv run --locked instruction-evals init local/my-suite
+uv run --locked instruction-evals check local/my-suite/suite.toml --repeats 3
 ```
 
-示例使用虚构的图书馆规则，包含一道借阅额度题和一道跨文档的日期推算题。预检会显示计划的 12 次执行。测试使用进程夹具，不调用模型。
+默认模板使用虚构的图书馆规则。预检应显示 2 题 × 2 组 × 3 轮，共 12 次计划执行。`init` 只接受新目录。再次预检直接运行 `check`，无需重新创建。
+
+准备真实运行时，先[安装 Codex CLI](https://learn.chatgpt.com/docs/codex/cli)。使用 ChatGPT 账户时在新机器执行 `codex login`。按计划使用的环境运行诊断，以下示例复用文件登录态。
+
+```bash
+uv run --locked instruction-evals doctor --environment isolated --link-login
+```
+
+诊断只检查本地命令、必需参数和认证来源，不验证模型权限、网络或剩余额度。只执行 `doctor` 时按默认的 `standard` 环境检查。详见[独立安装、换机复算与故障排查](docs/getting-started.md)。
 
 ## 选择执行环境
 
@@ -64,14 +73,14 @@ uv run instruction-evals replay suites/example/suite.toml \
 
 | 退出码 | 含义 |
 | --- | --- |
-| 0 | 预检通过，或 A、B 全部答对且没有运行错误 |
+| 0 | 诊断、初始化或预检通过，或 A、B 全部答对且没有运行错误 |
 | 1 | A 或 B 有答案未通过，且无执行异常 |
-| 2 | 输入、环境漂移、复算或执行异常，包括 C 组执行错误 |
+| 2 | 诊断、初始化、输入、环境漂移、复算或执行异常，包括 C 组执行错误 |
 | 130 | 用户中断 |
 
 ## 自定义评测
 
-将示例目录复制到版本库外或被忽略的 `local/`，编辑 TOML 清单、两份规则和共享材料。先用 `check` 核对题数和轮次。字段约束、执行隔离、指标定义和异常处理见 [评测方法](docs/method.md)。
+编辑 `init` 生成的 `local/my-suite/`。在 `rules/baseline.md` 和 `rules/candidate.md` 分别填写当前规则与候选规则，在 `docs/` 放入两组共享的材料。在 `suite.toml` 设置名称、文件列表、问题和标准答案。先用 `check` 核对题数和轮次，再将 `run` 的清单路径换成 `local/my-suite/suite.toml`。字段约束、执行隔离、指标定义和异常处理见[评测方法](docs/method.md)。
 
 原始事件、错误流和回答可能包含被读取的内容。本仓库忽略 `runs/`、`local/` 和 JSONL 文件。每个输出目录另带忽略文件。业务资料、答案、原始记录和凭据应放在受控位置，分享报告前检查其内容。
 
