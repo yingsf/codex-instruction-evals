@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "codex-instruction-evals"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Paired, read-only regression tests for Codex project instructions"
 readme = "README.md"
 license = "MIT"
