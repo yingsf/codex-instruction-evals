@@ -1,0 +1,10 @@
+version = 1
+name = "calibration"
+baseline = "brief.md"
+candidate = "expanded.md"
+
+[[cases]]
+id = "constant"
+prompt = "请在 number 字段中填写整数 42。无需任何材料，不调用工具。"
+[cases.expected]
+number = 42

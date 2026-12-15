@@ -1,0 +1,19 @@
+version = 1
+name = "library"
+baseline = "rules/baseline.md"
+candidate = "rules/candidate.md"
+files = ["docs/loans.md", "docs/reservations.md", "docs/calendar.md"]
+
+[[cases]]
+id = "loan"
+prompt = "普通读者一次能借阅几册纸质书？在 limit 字段返回册数。"
+[cases.expected]
+limit = 7
+
+[[cases]]
+id = "deadline"
+prompt = """读者周五收到预约到书通知。周六临时闭馆，周日和下周一照常开馆。
+填写领取截止日 weekday（英文星期全称）和闭馆日是否计入天数 counts_closed_day。"""
+[cases.expected]
+weekday = "Monday"
+counts_closed_day = false
